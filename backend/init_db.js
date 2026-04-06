@@ -1,10 +1,16 @@
 const { Client } = require('pg');
 const fs = require('fs');
+const path = require('path'); 
+
+// <-- RUTAS CORREGIDAS: Como vimos en tu captura, 'database' está al lado de este script.
+// Ya no usamos '..', buscamos directamente adentro de la carpeta 'database' actual.
+const schemaPath = path.join(__dirname, 'database', 'schema.sql');
+const seedsPath = path.join(__dirname, 'database', 'seeds.sql');
 
 async function init() {
   const defaultClient = new Client({
     user: 'postgres',
-    password: process.env.DB_PASSWORD || '1234',
+    password: process.env.DB_PASSWORD || '09230213',
     host: 'localhost',
     port: 5432,
     database: 'postgres'
@@ -25,7 +31,7 @@ async function init() {
 
     const dbClient = new Client({
       user: 'postgres',
-      password: process.env.DB_PASSWORD || '1234',
+      password: process.env.DB_PASSWORD || '09230213',
       host: 'localhost',
       port: 5432,
       database: 'renewable_energy_portal_dev'
@@ -34,19 +40,21 @@ async function init() {
     console.log('Connected to target DB');
     
     try {
-      const schema = fs.readFileSync('/home/kevin/Documentos/web_portal/database/schema.sql', 'utf8');
+      // Lee y ejecuta el archivo schema.sql
+      const schema = fs.readFileSync(schemaPath, 'utf8');
       await dbClient.query(schema);
-      console.log('Schema loaded');
+      console.log('Schema loaded successfully');
     } catch(err) {
-      console.log('Schema might already be partially loaded or error:', err.message);
+      console.log('Schema error (might not exist or already loaded):', err.message);
     }
 
     try {
-      const seeds = fs.readFileSync('/home/kevin/Documentos/web_portal/database/seeds.sql', 'utf8');
+      // Lee y ejecuta el archivo seeds.sql
+      const seeds = fs.readFileSync(seedsPath, 'utf8');
       await dbClient.query(seeds);
-      console.log('Seeds loaded');
+      console.log('Seeds loaded successfully');
     } catch(err) {
-      console.log('Seeds might already be loaded or error:', err.message);
+      console.log('Seeds error (might not exist or already loaded):', err.message);
     }
 
     // Default User Admin
@@ -72,7 +80,8 @@ async function init() {
 
     await dbClient.end();
   } catch (e) {
-    console.error('Global Error', e.message);
+    console.error('Global Error:', e.message);
   }
 }
+
 init();
